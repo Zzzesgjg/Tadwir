@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TADWIR Company</title>
+    
+    <link rel="shortcut icon" type="image/png" href="tad.png">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Inter:wght@400;700;900&family=Orbitron:wght@900&display=swap');
+
+        :root {
+            --primary: #00b894;
+            --primary-hover: #00a082;
+            --bg-light: #f8fafc;
+            --bg-dark: #0f172a;
+            --card-light: rgba(255, 255, 255, 0.9);
+            --card-dark: rgba(30, 41, 59, 0.9);
+            --text-main-light: #0f172a;
+            --text-main-dark: #f8fafc;
+            --text-muted-light: #64748b;
+            --text-muted-dark: #94a3b8;
+            --border-light: rgba(226, 232, 240, 0.8);
+            --border-dark: rgba(51, 65, 85, 0.8);
+            --glass-bg: rgba(255, 255, 255, 0.7);
+        }
+
+        body.dark-mode { --glass-bg: rgba(15, 23, 42, 0.7); }
+        html[dir="ltr"] { font-family: 'Inter', sans-serif; }
+
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: var(--bg-light); }
+        body.dark-mode ::-webkit-scrollbar-track { background: var(--bg-dark); }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        html[dir="ltr"] * { font-family: 'Inter', 'Cairo', sans-serif; }
+
+        html { scroll-behavior: smooth; overflow-x: hidden; }
+        
+        /* تأثير التحميل الأولي */
+        body { opacity: 0; transition: opacity 0.8s ease; }
+
+        body { 
+            background-color: var(--bg-light); color: var(--text-main-light); 
+            line-height: 1.8; transition: background-color 0.5s ease, color 0.5s ease;
+            position: relative; overflow-x: hidden;
+        }
+
+        body.dark-mode { background-color: var(--bg-dark); color: var(--text-main-dark); }
+
+        /* خلفية التدرج المتحركة بشدة */
+        #gradient-background {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -2;
+            background: radial-gradient(circle at 15% 50%, rgba(0, 184, 148, 0.2), transparent 40%),
+                        radial-gradient(circle at 85% 30%, rgba(137, 207, 240, 0.2), transparent 40%),
+                        radial-gradient(circle at 50% 80%, rgba(108, 92, 231, 0.15), transparent 40%);
+            background-size: 200% 200%;
+            animation: gradientMove 15s ease infinite alternate;
+            filter: blur(60px); opacity: 0.9; transition: 0.5s;
+        }
+        body.dark-mode #gradient-background { opacity: 0.4; filter: blur(80px); }
+
+        /* تأثير تتبع الماوس (Spotlight) */
+        #mouse-spotlight {
+            position: fixed; top: 0; left: 0; width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(0, 184, 148, 0.12) 0%, transparent 70%);
+            border-radius: 50%; pointer-events: none; z-index: -1; transform: translate(-50%, -50%);
+            opacity: 0; transition: opacity 0.5s ease;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* الجزيئات الطافية (Particles) */
+        #particles-container { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+        .particle {
+            position: absolute; border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), transparent);
+            opacity: 0.4; animation: floatUp linear infinite;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(110vh) scale(0) rotate(0deg); opacity: 0; }
+            20% { opacity: 0.5; }
+            80% { opacity: 0.3; }
+            100% { transform: translateY(-10vh) scale(1.5) rotate(360deg); opacity: 0; }
+        }
+
+        header {
+            background: var(--glass-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            padding: 15px 8%; display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 1000; border-bottom: 1px solid var(--border-light);
+            animation: slideDown 1s cubic-bezier(0.23, 1, 0.32, 1) forwards; transform: translateY(-100%);
+        }
+        body.dark-mode header { border-bottom-color: var(--border-dark); }
+
+        @keyframes slideDown { to { transform: translateY(0); } }
+        header.header-hidden { transform: translateY(-100%) !important; transition: transform 0.4s ease; }
+
+        /* Skeleton Loading Effect */
+        .skeleton { position: relative; overflow: hidden; background-color: #e2e8f0; border-radius: 30px; }
+        body.dark-mode .skeleton { background-color: #1e293b; }
+        .skeleton::after {
+            content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: skeleton-shimmer 1.5s infinite;
+        }
+        @keyframes skeleton-shimmer { 100% { transform: translateX(100%); } }
+        .skeleton img { opacity: 0; transition: opacity 0.6s ease; }
+        .skeleton.loaded img { opacity: 1; }
+        .skeleton.loaded::after { display: none; }
+
+        .scroll-progress {
+            position: absolute; bottom: 0; left: 0; height: 3px;
+            background: linear-gradient(to right, #00b894, #74b9ff, #00b894);
+            background-size: 200% auto; animation: gradientMove 3s linear infinite;
+            width: 0%; transition: width 0.1s ease; box-shadow: 0 0 10px var(--primary);
+        }
+
+        .main-logo { width: 70px; height: 50px; object-fit: contain; transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .main-logo:hover { transform: scale(1.15) rotate(-5deg); filter: drop-shadow(0 0 10px var(--primary)); }
+
+        nav { display: flex; align-items: center; gap: 15px; }
+        nav a {
+            text-decoration: none; color: var(--text-main-light); font-weight: 700; position: relative; padding: 5px 0; overflow: hidden;
+        }
+        body.dark-mode nav a { color: var(--text-main-dark); }
+        nav a:not(.btn-nav)::after {
+            content: ''; position: absolute; bottom: 0; right: 0; width: 0%; height: 3px;
+            background: var(--primary); transition: width 0.3s ease; border-radius: 5px;
+        }
+        nav a:not(.btn-nav):hover::after { width: 100%; left: 0; }
+        nav a:not(.btn-nav):hover { color: var(--primary); }
+
+        .icon-btn {
+            background: transparent; border: 1px solid var(--border-light); cursor: pointer; font-size: 1.2rem;
+            width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); color: inherit; position: relative; overflow: hidden;
+        }
+        body.dark-mode .icon-btn { border-color: var(--border-dark); }
+        .icon-btn:hover { background: var(--primary); color: white; transform: scale(1.1); box-shadow: 0 0 20px rgba(0, 184, 148, 0.5); border-color: transparent; }
+        .theme-toggle:hover { transform: rotate(180deg) scale(1.1); }
+        body.dark-mode .moon-icon, body:not(.dark-mode) .sun-icon { display: none; }
+        
+        .lang-toggle { font-weight: 900; font-size: 0.9rem; }
+
+        /* Mobile Menu Sidebar Styles */
+        .hamburger {
+            display: none; flex-direction: column; gap: 5px; cursor: pointer; z-index: 1001; padding: 5px;
+        }
+        .hamburger span {
+            width: 25px; height: 3px; background: var(--text-main-light); border-radius: 2px; transition: 0.3s;
+        }
+        body.dark-mode .hamburger span { background: var(--text-main-dark); }
+
+        .mobile-menu {
+            position: fixed; top: 0; right: -100%; width: 280px; height: 100vh;
+            background: var(--glass-bg); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
+            z-index: 2000; padding: 100px 30px; display: flex; flex-direction: column; gap: 20px;
+            transition: right 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            box-shadow: -10px 0 30px rgba(0,0,0,0.1); border-left: 1px solid var(--border-light);
+        }
+        body.dark-mode .mobile-menu { border-left-color: var(--border-dark); }
+        html[dir="ltr"] .mobile-menu { right: auto; left: -100%; border-left: none; border-right: 1px solid var(--border-light); }
+        .mobile-menu.open { right: 0; }
+        html[dir="ltr"] .mobile-menu.open { left: 0; }
+
+        .mobile-menu a {
+            text-decoration: none; color: var(--text-main-light); font-size: 1.4rem; font-weight: 800;
+            padding: 10px 0; border-bottom: 1px solid transparent; transition: 0.3s;
+        }
+        body.dark-mode .mobile-menu a { color: var(--text-main-dark); }
+        .mobile-menu a:hover { color: var(--primary); padding-right: 10px; }
+        html[dir="ltr"] .mobile-menu a:hover { padding-right: 0; padding-left: 10px; }
+
+        .mobile-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.4); backdrop-filter: blur(4px);
+            z-index: 1999; display: none; opacity: 0; transition: opacity 0.3s;
+        }
+        .mobile-overlay.active { display: block; opacity: 1; }
+
+        .hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 6px); }
+        .hamburger.active span:nth-child(2) { opacity: 0; }
+        .hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(5px, -6px); }
+
+        /* Page Loader Styles */
+        #page-loader {
+            position: fixed; inset: 0; background: var(--bg-light); z-index: 9999;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            transition: opacity 0.8s ease, visibility 0.8s;
+        }
+        body.dark-mode #page-loader { background: var(--bg-dark); }
+        .loader-logo { width: 120px; animation: pulseLogo 2s infinite ease-in-out; filter: drop-shadow(0 0 15px var(--primary)); }
+        @keyframes pulseLogo { 0%, 100% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(1.1); opacity: 1; } }
+        .loader-bar { width: 200px; height: 4px; background: var(--border-light); border-radius: 10px; margin-top: 20px; overflow: hidden; position: relative; }
+        .loader-bar::after { content: ''; position: absolute; left: -100%; width: 100%; height: 100%; background: var(--primary); animation: loadProgress 2s infinite; }
+        @keyframes loadProgress { 0% { left: -100%; } 100% { left: 100%; } }
+
+        /* Toast Notifications Styles */
+        .toast-container {
+            position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+            z-index: 9999; display: flex; flex-direction: column; gap: 10px; pointer-events: none;
+        }
+        .toast {
+            background: var(--glass-bg); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--primary); color: var(--text-main-light);
+            padding: 15px 25px; border-radius: 50px; font-weight: 700;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            display: flex; align-items: center; gap: 10px;
+            transform: translateY(100px); opacity: 0;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: auto;
+        }
+        body.dark-mode .toast { color: var(--text-main-dark); background: var(--card-dark); }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast-icon { 
+            width: 24px; height: 24px; background: var(--primary); color: white; 
+            border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem;
+        }
+
+        /* أزرار مع لمعان مستمر (Shimmer) */
+        .btn {
+            background: var(--primary); color: white !important; padding: 12px 30px; border-radius: 15px;
+            text-decoration: none; font-weight: 800; border: none; cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative; overflow: hidden; z-index: 1; display: inline-flex; align-items: center;
+            box-shadow: 0 8px 0 #009677, 0 15px 20px rgba(0, 0, 0, 0.1);
+        }
+        .btn::before {
+            content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.4), transparent);
+            transform: skewX(-25deg); animation: shimmer 3s infinite; z-index: -1;
+        }
+        @keyframes shimmer { 100% { left: 200%; } }
+        .btn:hover {
+            background: var(--primary-hover); transform: translateY(-3px);
+            box-shadow: 0 5px 0 #009677, 0 10px 15px rgba(0, 184, 148, 0.3);
+        }
+        .btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 #009677, 0 5px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        section { padding: 100px 8%; min-height: auto; position: relative; }
+
+        .hero { display: flex; align-items: center; gap: 50px; min-height: 85vh; }
+        .hero-text { flex: 1; }
+        
+        .live-badge { 
+            display: inline-flex; align-items: center; gap: 8px; background: rgba(255, 71, 87, 0.1); color: #ff4757; 
+            padding: 8px 20px; border-radius: 30px; font-size: 0.9rem; font-weight: 800; margin-bottom: 25px; 
+            border: 1px solid rgba(255, 71, 87, 0.3); animation: pulseGlow 2s infinite;
+        }
+        .live-dot { width: 10px; height: 10px; background: #ff4757; border-radius: 50%; animation: pulseDot 1s infinite alternate; }
+        
+        @keyframes pulseGlow { 0% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0.4); } 70% { box-shadow: 0 0 0 15px rgba(255, 71, 87, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0); } }
+        @keyframes pulseDot { from { transform: scale(0.8); opacity: 0.5; } to { transform: scale(1.5); opacity: 1; } }
+
+        .hero-text h1 { font-size: 4rem; line-height: 1.2; margin-bottom: 20px; font-weight: 900; }
+        .hero-text h1 span { 
+            background: linear-gradient(120deg, var(--primary), #0984e3, var(--primary)); 
+            background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            animation: gradientText 4s linear infinite; display: inline-block;
+        }
+        @keyframes gradientText { to { background-position: 200% center; } }
+        .hero-text p { font-size: 1.2rem; color: var(--text-muted-light); margin-bottom: 40px; max-width: 600px; }
+        body.dark-mode .hero-text p { color: var(--text-muted-dark); }
+
+        .hero-img { flex: 1; position: relative; perspective: 1000px; }
+        .hero-img img { 
+            width: 100%; max-width: 600px; border-radius: 30px; 
+            box-shadow: 0 30px 60px rgba(0,0,0,0.15); 
+            animation: floatHeavy 6s ease-in-out infinite;
+            border: 2px solid rgba(255,255,255,0.2);
+            transition: transform 0.1s ease-out; /* للـ Parallax بالماوس */
+            transform-style: preserve-3d;
+        }
+        body.dark-mode .hero-img img { border-color: rgba(255,255,255,0.05); }
+
+        @keyframes floatHeavy { 0%, 100% { transform: translateY(0) rotateX(2deg) rotateY(-2deg); } 50% { transform: translateY(-25px) rotateX(-2deg) rotateY(2deg); } }
+
+        .section-title { text-align: center; font-size: 3rem; margin-bottom: 15px; font-weight: 900; position: relative; display: inline-block; left: 50%; transform: translateX(-50%); }
+        .section-title::after { content: ''; position: absolute; bottom: -10px; left: 25%; width: 50%; height: 4px; background: var(--primary); border-radius: 2px; animation: expandLine 3s infinite alternate; }
+        @keyframes expandLine { from { width: 20%; left: 40%; } to { width: 80%; left: 10%; } }
+        
+        .section-subtitle { text-align: center; color: var(--text-muted-light); max-width: 700px; margin: 0 auto 60px; font-size: 1.15rem; }
+        body.dark-mode .section-subtitle { color: var(--text-muted-dark); }
+
+        /* تأثير 3D Tilt للبطاقات */
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; perspective: 1000px; }        
+        
+        .card, .stat-card, .timeline-content {
+            background: var(--glass-bg); border: 1px solid var(--border-light);
+            backdrop-filter: blur(10px); padding: 40px; border-radius: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.05);
+            transition: transform 0.1s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+            transform-style: preserve-3d; position: relative;
+        }
+        body.dark-mode .card, body.dark-mode .stat-card, body.dark-mode .timeline-content { 
+            background: var(--card-dark); border-color: var(--border-dark); box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+        }
+
+        .card:hover, .stat-card:hover {
+            border-color: var(--primary); 
+            box-shadow: 0 30px 60px rgba(0, 184, 148, 0.15), inset 0 0 20px rgba(0, 184, 148, 0.05);
+        }
+        
+        /* عناصر داخل البطاقة تبرز بفضل الـ 3D */
+        .card h3, .card p, .stat-card span { transform: translateZ(30px); display: block; }
+        .card h3 { color: var(--primary); margin-bottom: 20px; font-size: 1.6rem; font-weight: 800; }
+        
+        /* شريط المقارنة */
+        .comparison-container {
+            position: relative; width: 100%; max-width: 900px; height: 500px; margin: 40px auto 0;
+            border-radius: 30px; overflow: hidden; box-shadow: 0 30px 60px rgba(0,0,0,0.2); border: 5px solid var(--glass-bg);
+        }
+        body.dark-mode .comparison-container { border-color: var(--card-dark); }
+        .comparison-slider { position: absolute; inset: 0; background-size: cover; background-position: center; }
+        .after-image { background-image: url('https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1000&q=80'); clip-path: inset(0 50% 0 0); }
+        
+        .slider-line { 
+            position: absolute; top: 0; bottom: 0; left: 50%; width: 4px; background: white; transform: translateX(-50%); pointer-events: none;
+            box-shadow: 0 0 20px var(--primary); display: flex; align-items: center; justify-content: center; z-index: 5;
+        }
+        .slider-line::after {
+            content: '↔'; color: white; background: var(--primary); width: 45px; height: 45px;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 0 15px var(--primary); font-family: system-ui; font-size: 1.4rem; font-weight: bold;
+            animation: pulseHandle 2s infinite; border: 3px solid white;
+        }
+        @keyframes pulseHandle { 0% { transform: scale(1); } 50% { transform: scale(1.15); } 100% { transform: scale(1); } }
+        .slider-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; z-index: 10; }
+
+        /* الخط الزمني Timeline المتحرك */
+        .timeline { position: relative; max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; }
+        .timeline::before { content: ''; position: absolute; right: 50%; top: 0; bottom: 0; width: 4px; background: var(--border-light); transform: translateX(50%); border-radius: 2px; }
+        body.dark-mode .timeline::before { background: var(--border-dark); }
+        
+        .timeline-progress {
+            position: absolute; right: 50%; top: 0; width: 4px; background: var(--primary); transform: translateX(50%);
+            box-shadow: 0 0 20px var(--primary); border-radius: 2px; height: 0;
+            view-timeline-name: --timeline-scroll; animation: grow-line linear both; animation-timeline: --timeline-scroll; animation-range: entry 10% exit 90%;
+        }
+
+        .timeline-item { width: 45%; margin-bottom: 60px; position: relative; }
+        .timeline-item:nth-child(odd) { align-self: flex-end; text-align: right; }
+        .timeline-item:nth-child(even) { align-self: flex-start; text-align: left; }
+
+        .timeline-dot {
+            position: absolute; top: 40px; width: 24px; height: 24px; background: var(--primary); border: 5px solid white;
+            border-radius: 50%; box-shadow: 0 0 0 5px rgba(0, 184, 148, 0.2); transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        body.dark-mode .timeline-dot { border-color: var(--bg-dark); }
+        .timeline-item:hover .timeline-dot { transform: scale(1.5); box-shadow: 0 0 20px var(--primary); }
+        .timeline-item:nth-child(odd) .timeline-dot { right: -11.1%; transform: translateX(50%); }
+        .timeline-item:nth-child(even) .timeline-dot { left: -11.1%; transform: translateX(-50%); }
+        .timeline-item:nth-child(odd):hover .timeline-dot { transform: translateX(50%) scale(1.5); }
+        .timeline-item:nth-child(even):hover .timeline-dot { transform: translateX(-50%) scale(1.5); }
+
+        .step-number { font-family: 'Orbitron', sans-serif; font-size: 6rem; position: absolute; top: -30px; opacity: 0.03; color: var(--text-main-light); z-index: 0; font-weight: 900; transition: 0.5s; }
+        body.dark-mode .step-number { color: var(--text-main-dark); opacity: 0.05; }
+        .timeline-item:hover .step-number { opacity: 0.1; transform: translateY(-10px) scale(1.1); color: var(--primary); }
+        .timeline-item:nth-child(odd) .step-number { left: 20px; }
+        .timeline-item:nth-child(even) .step-number { right: 20px; }
+
+        /* تحسين تموضع الأرقام في الـ Timeline للغة الإنجليزية */
+        html[dir="ltr"] .timeline-item:nth-child(odd) .step-number { right: 20px; left: auto; }
+        html[dir="ltr"] .timeline-item:nth-child(even) .step-number { left: 20px; right: auto; }
+
+        /* أيقونات التواصل الاجتماعي */
+        .social-icons a {
+            color: var(--text-muted-light); font-size: 1.3rem; text-decoration: none;
+            width: 50px; height: 50px; display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; background: var(--glass-bg); border: 1px solid var(--border-light);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative; overflow: hidden;
+        }
+        body.dark-mode .social-icons a { color: var(--text-muted-dark); background: var(--card-dark); border-color: var(--border-dark); }
+
+        .social-icons a:hover {
+            color: white; transform: translateY(-5px) scale(1.1);
+            background: linear-gradient(45deg, #00b894, #0984e3, #6c5ce7, #00b894);
+            background-size: 300% 300%;
+            animation: socialGradient 3s linear infinite;
+            border-color: transparent;
+            box-shadow: 0 10px 20px rgba(0, 184, 148, 0.3);
+        }
+        @keyframes socialGradient { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+        .counter { font-size: 4rem; color: var(--primary); font-weight: 900; display: block; line-height: 1.2; text-shadow: 0 10px 20px rgba(0, 184, 148, 0.2); }
+        
+        /* صندوق الرعاية المتحرك */
+        .sponsor-box { 
+            max-width: 650px; margin: 0 auto; background: var(--glass-bg); padding: 50px; 
+            border-radius: 30px; box-shadow: 0 25px 50px rgba(0, 0, 0, 0.1); border: 2px solid transparent;
+            background-clip: padding-box; position: relative;
+        }
+        body.dark-mode .sponsor-box { background: var(--card-dark); box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3); }
+        .sponsor-box::before {
+            content: ''; position: absolute; inset: -2px; border-radius: 32px; z-index: -1;
+            background: linear-gradient(45deg, var(--primary), #0984e3, var(--primary)); background-size: 200% 200%;
+            animation: gradientBorder 5s ease infinite; opacity: 0.5;
+        }
+        @keyframes gradientBorder { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+        .sponsor-box input, .sponsor-box textarea { 
+            width: 100%; padding: 18px; margin-bottom: 25px; border: 2px solid var(--border-light); border-radius: 15px; 
+            font-size: 1.1rem; color: var(--text-main-light); background: rgba(255,255,255,0.5); transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        html[dir="ltr"] .sponsor-box input, html[dir="ltr"] .sponsor-box textarea { text-align: left; }
+        body.dark-mode .sponsor-box input, body.dark-mode .sponsor-box textarea { border-color: var(--border-dark); color: var(--text-main-dark); background: rgba(0,0,0,0.2); }
+        .sponsor-box input:focus, .sponsor-box textarea:focus { border-color: var(--primary); outline: none; box-shadow: 0 10px 25px rgba(0, 184, 148, 0.15); transform: translateY(-3px); }
+
+        /* الكلاسات المسؤولة عن الأنيميشن عند السكرول (Scroll Reveal) */
+        .reveal { opacity: 0; transition: all 1s cubic-bezier(0.5, 0, 0, 1); will-change: transform, opacity; }
+        .reveal.fade-up { transform: translateY(80px); }
+        .reveal.fade-left { transform: translateX(-80px); }
+        .reveal.fade-right { transform: translateX(80px); }
+        .reveal.zoom-in { transform: scale(0.8); }
+        
+        .reveal.active { opacity: 1; transform: translate(0) scale(1); }
+        
+        .delay-100 { transition-delay: 100ms; }
+        .delay-200 { transition-delay: 200ms; }
+        .delay-300 { transition-delay: 300ms; }
+
+        @media (max-width: 992px) {
+            .hero { flex-direction: column; text-align: center; padding-top: 40px; }
+            .hero-text h1 { font-size: 2.8rem; }
+            .timeline::before, .timeline-progress { right: 20px; transform: none; }
+            .timeline-item { width: 100% !important; align-self: flex-start !important; padding-right: 60px; text-align: right !important; }
+            html[dir="ltr"] .timeline-item { padding-left: 60px; padding-right: 0; text-align: left !important; }
+            .timeline-dot { right: 8px !important; left: auto !important; transform: none !important; }
+            html[dir="ltr"] .timeline-dot { left: 8px !important; right: auto !important; }
+            .timeline-item:nth-child(odd):hover .timeline-dot, .timeline-item:nth-child(even):hover .timeline-dot { transform: scale(1.5) !important; }
+        }
+        @media (max-width: 768px) {
+            #mouse-spotlight { display: none; } /* إخفاء الكشاف في الجوال */
+            header { flex-direction: row; justify-content: space-between; padding: 10px 5%; }
+            nav > a:not(.icon-btn) { display: none; } /* إخفاء الروابط العادية */
+            .hamburger { display: flex; }
+            nav a { font-size: 0.9rem; }
+            .btn-nav { display: none; }
+            .comparison-container { height: 300px; border-width: 2px; border-radius: 15px; }
+            section { padding: 60px 5%; }
+            .section-title { font-size: 1.8rem; width: 90%; }
+            .hero-text h1 { font-size: 2rem; }
+            .counter { font-size: 3rem; }
+            .card, .stat-card, .timeline-content { transform: none !important; padding: 25px; } /* إيقاف الـ 3D في الجوال */
+            .sponsor-box { padding: 25px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="page-loader">
+        <img src="tad.png" alt="TADWIR" class="loader-logo">
+        <div class="loader-bar"></div>
+    </div>
+
+    <div id="gradient-background"></div>
+    <div id="mouse-spotlight"></div>
+    <div id="particles-container"></div> <!-- حاوية الجزيئات الحية -->
+    
+    <div class="mobile-overlay" id="mobileOverlay"></div>
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="#home" data-i18n="nav_home">الرئيسية</a>
+        <a href="#about" data-i18n="nav_about">عن المشروع</a>
+        <a href="#process" data-i18n="nav_process">آلية العمل</a>
+        <a href="#stats" data-i18n="nav_stats">الإحصائيات</a>
+        <a href="#contact" data-i18n="nav_cta">يلا نبدأ</a>
+    </div>
+
+    <header>
+        <a href="#home">
+            <img src="tad.png" alt="TADWIR Logo" class="main-logo" onerror="this.src='https://via.placeholder.com/70x50/00b894/fff?text=TADWIR'">
+        </a>
+        <nav id="mainNav">
+            <a href="#home" data-i18n="nav_home">الرئيسية</a>
+            <a href="#about" data-i18n="nav_about">عن المشروع</a>
+            <a href="#process" data-i18n="nav_process">آلية العمل</a>
+            <a href="#stats" data-i18n="nav_stats">الإحصائيات</a>
+            <a href="#contact" class="btn btn-nav" data-i18n="nav_cta">يلا نبدأ</a>
+            <button id="lang-toggle" class="icon-btn lang-toggle">EN</button>
+            <button id="theme-toggle" class="icon-btn theme-toggle" aria-label="تبديل الوضع">
+                <span class="sun-icon">☀️</span>
+                <span class="moon-icon">🌙</span>
+            </button>
+            <div class="hamburger" id="hamburger">
+                <span></span><span></span><span></span>
+            </div>
+        </nav>
+        <div class="scroll-progress" id="scrollBar"></div>
+    </header>
+
+    <section id="home" class="hero">
+        <div class="hero-text reveal fade-right">
+            <div class="live-badge reveal fade-up delay-100"><span class="live-dot"></span> <span data-i18n="hero_badge">انضم 1,240 شريك هذا الأسبوع</span></div>
+            <h1 class="reveal fade-up delay-200" data-i18n="hero_title">المملكة تغرق بالنفايات الإلكترونية.. <br><span>نحن هنا لإنقاذها</span></h1>
+            <p class="reveal fade-up delay-300" data-i18n="hero_desc">مشروع TADWIR ليس مجرد تدوير، بل هو رحلة تحويل الخردة الصامتة إلى ثروات تقنية باستخدام الذكاء الاصطناعي. لنبني مستقبلاً أنقى معاً.</p>
+            <a href="#contact" class="btn reveal fade-up delay-300" data-i18n="hero_btn">احجز مكانك في المستقبل</a>
+        </div>
+        <div class="hero-img reveal zoom-in delay-200 skeleton">
+            <img src="tadwiros.png" alt="صورة مشروع تدوير" id="parallax-img">
+        </div>
+    </section>
+
+    <section id="problem">
+        <h2 class="section-title reveal fade-up" data-i18n="prob_title">شاهد الفرق بنفسك</h2>
+        <p class="section-subtitle reveal fade-up delay-100" data-i18n="prob_subtitle">اسحب الشريط لترى كيف نحول "الخردة الملوثة" إلى "تقنية قيمة ومستدامة"</p>
+        <div class="comparison-container reveal zoom-in delay-200">
+            <div class="comparison-slider" style="background-image: url('https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?auto=format&fit=crop&w=1000&q=80');"></div>
+            <div class="comparison-slider after-image" id="afterImage"></div>
+            <div class="slider-line" id="sliderLine"></div>
+            <input type="range" min="0" max="100" value="50" class="slider-input" id="comparisonSlider">
+        </div>
+    </section>
+
+    <section id="about">
+        <h2 class="section-title reveal fade-up" data-i18n="about_title">لماذا TADWIR؟</h2>
+        <p class="section-subtitle reveal fade-up delay-100" data-i18n="about_subtitle">نحن نسد الفجوة بين التطور التقني المتسارع والحفاظ على البيئة، مع ضمان استرداد المعادن الثمينة.</p>
+        
+        <div class="grid">
+            <div class="card reveal fade-up delay-100 tilt-card">
+                <h3 data-i18n="about_card1_h">الأمان الرقمي</h3>
+                <p data-i18n="about_card1_p">نضمن إتلاف البيانات الحساسة الموجودة في الأجهزة القديمة بشكل نهائي وآمن، لحماية خصوصيتك وخصوصية شركتك.</p>
+            </div>
+            <div class="card reveal fade-up delay-200 tilt-card">
+                <h3 data-i18n="about_card2_h">الفرز بالذكاء الاصطناعي</h3>
+                <p data-i18n="about_card2_p">تقنياتنا تتعرف على أنواع المعادن بدقة متناهية لضمان أعلى قيمة استرداد وتقليل الهدر لمستويات قياسية.</p>
+            </div>
+            <div class="card reveal fade-up delay-300 tilt-card">
+                <h3 data-i18n="about_card3_h">دعم رؤية 2030</h3>
+                <p data-i18n="about_card3_p">نساهم بشكل مباشر في مبادرة السعودية الخضراء وتحقيق أهداف التنمية المستدامة وتقليل الانبعاثات الكربونية.</p>
+            </div>
+            <div class="card reveal fade-up delay-300 tilt-card">
+                <h3 data-i18n="about_card4_h">المعالجة التموقعية</h3>
+                <p data-i18n="about_card4_p">نستخدم أنظمة الجيومكانية لتتبع النفايات الإلكترونية لحظة بلحظة، مما يسمح لنا بتحسين المسارات اللوجستية وتقليل الانبعاثات.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="process">
+        <h2 class="section-title reveal fade-up" data-i18n="proc_title">كيف تسير العمليات؟</h2>
+        <p class="section-subtitle reveal fade-up delay-100" data-i18n="proc_subtitle">رحلة ذكية تبدأ من الاستلام وتنتهي بإنتاج مواد خام جاهزة للصناعة</p>
+        
+        <div class="timeline">
+            <div class="timeline-progress"></div>
+            
+            <div class="timeline-item reveal fade-left">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content tilt-card">
+                    <span class="step-number">01</span>
+                    <h3 data-i18n="proc_step1_h">الاستلام والتحليل</h3>
+                    <p data-i18n="proc_step1_p">يتم تصنيف النفايات الإلكترونية الواردة باستخدام أنظمة رؤية الكمبيوتر (Computer Vision) لتحديد المكونات القيمة.</p>
+                </div>
+            </div>
+            <div class="timeline-item reveal fade-right delay-100">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content tilt-card">
+                    <span class="step-number">02</span>
+                    <h3 data-i18n="proc_step2_h">التفكيك الآلي الذكي</h3>
+                    <p data-i18n="proc_step2_p">عملية احترافية لفصل المكونات التي تحتوي على معادن ثمينة مثل الذهب، النحاس، والبلاديوم بدقة عالية ودون إضرار بالبيئة.</p>
+                </div>
+            </div>
+            <div class="timeline-item reveal fade-left delay-200">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content tilt-card">
+                    <span class="step-number">03</span>
+                    <h3 data-i18n="proc_step3_h">التوريد الصناعي</h3>
+                    <p data-i18n="proc_step3_p">إعادة إرسال المواد الخام المكررة للمصانع الكبرى لإعادة دمجها في دورة التصنيع كدعم للاقتصاد الدائري.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="stats" style="background: var(--glass-bg); box-shadow: 0 0 50px rgba(0,0,0,0.05);">
+        <h2 class="section-title reveal fade-up" data-i18n="stats_title">أرقام تصنع الفارق</h2>
+        
+        <div style="text-align: center; margin-bottom: 40px;" class="reveal zoom-in delay-100">
+            <span id="live-counter" data-i18n="live_counter" style="background: var(--primary); color: white; padding: 10px 25px; border-radius: 30px; font-weight: 800; display: inline-block; box-shadow: 0 10px 20px rgba(0,184,148,0.3); animation: pulseGlow 2s infinite;"></span>
+        </div>
+
+        <div class="grid" style="margin-bottom: 60px;">
+            <div class="stat-card reveal fade-up delay-100 tilt-card">
+                <span class="counter" id="stat-devices">0</span>
+                <p data-i18n="stats_card1">جهاز تمت معالجته</p>
+            </div>
+            <div class="stat-card reveal fade-up delay-200 tilt-card">
+                <span class="counter" id="stat-gold">0</span>
+                <p data-i18n="stats_card2">كجم ذهب مسترد</p>
+            </div>
+            <div class="stat-card reveal fade-up delay-300 tilt-card">
+                <span class="counter" id="stat-emissions">0</span>
+                <p data-i18n="stats_card3">نسبة تقليل الانبعاثات %</p>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="card reveal fade-right tilt-card" style="height: 350px; display: flex; flex-direction: column; align-items: center;">
+                <h3 style="margin-bottom: 10px;" data-i18n="chart1_title">نمو استرداد المعادن</h3>
+                <div style="width: 100%; flex-grow: 1; position: relative;"><canvas id="growthChart"></canvas></div>
+            </div>
+            <div class="card reveal fade-left tilt-card" style="height: 350px; display: flex; flex-direction: column; align-items: center;">
+                <h3 style="margin-bottom: 10px;" data-i18n="chart2_title">توزيع النفايات</h3>
+                <div style="width: 100%; flex-grow: 1; position: relative;"><canvas id="typeChart"></canvas></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact">
+        <h2 class="section-title reveal fade-up" data-i18n="contact_title">كن شريكاً في النجاح</h2>
+        <p class="section-subtitle reveal fade-up delay-100" data-i18n="contact_subtitle">املأ النموذج وسيصل طلبك مباشرة لفريق الشراكات لترتيب اجتماع لبحث سبل التعاون</p>
+
+        <div class="sponsor-box reveal zoom-in delay-200 tilt-card" style="transform-style: flat;"> <!-- منع التداخل المعقد في الفورم -->
+            <form action="https://formsubmit.co/tadwir.co@gmail.com" method="POST">
+                <input type="text" name="sponsor_name" data-i18n-placeholder="form_name" placeholder="اسم الشركة أو المؤسسة" required>
+                <input type="email" name="email" data-i18n-placeholder="form_email" placeholder="البريد الإلكتروني الرسمي" required>
+                <textarea name="message" rows="4" data-i18n-placeholder="form_msg" placeholder="اكتب لنا نبذة عن اهتمامك بالرعاية أو الشراكة" required></textarea> 
+                <button type="submit" class="btn" style="width: 100%; padding: 18px; font-size: 1.2rem;"><span data-i18n="form_btn">🚀 أرسل الطلب الآن وانطلق معنا</span></button>
+            </form>
+        </div>
+    </section>
+
+    <footer style="text-align: center; padding: 40px 8%; background: var(--glass-bg); border-top: 1px solid var(--border-light);">
+        <img src="صناعة_سعودية.svg.png" alt="صنع في السعودية" style="width: 120px; filter: grayscale(100%); opacity: 0.5; transition: 0.4s; margin-bottom: 20px;" onmouseover="this.style.filter='grayscale(0%)'; this.style.opacity='1'" onmouseout="this.style.filter='grayscale(100%)'; this.style.opacity='0.5'" onerror="this.style.display='none'">
+        <p style="font-weight: bold; font-size: 1.1rem;"><span data-i18n="footer_copy">حقوق النشر &copy; 2026 مشروع</span> <span style="color: var(--primary);">TADWIR</span></p>
+        <div class="social-icons" style="margin-top: 20px; display: flex; justify-content: center; gap: 15px;">
+            <a href="https://x.com/tadwir_sc" target="_blank" aria-label="Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+            <a href="https://www.instagram.com/tadwir.sc" target="_blank" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+            <a href="https://www.tiktok.com/@tadwir.sc" target="_blank" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+        </div>
+    </footer>
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <script>
+        // --- إعدادات الترجمة والبيانات ---
+        const translations = {
+            ar: {
+                nav_home: "الرئيسية", nav_about: "عن المشروع", nav_process: "آلية العمل", nav_stats: "الإحصائيات", nav_cta: "يلا نبدأ",
+                hero_badge: "انضم {count} شريك هذا الأسبوع",
+                hero_title: "المملكة تغرق بالنفايات الإلكترونية.. <br><span>نحن هنا لإنقاذها</span>",
+                hero_desc: "مشروع TADWIR ليس مجرد تدوير، بل هو رحلة تحويل الخردة الصامتة إلى ثروات تقنية باستخدام الذكاء الاصطناعي. لنبني مستقبلاً أنقى معاً.",
+                hero_btn: "احجز مكانك في المستقبل",
+                prob_title: "شاهد الفرق بنفسك", prob_subtitle: "اسحب الشريط لترى كيف نحول 'الخردة الملوثة' إلى 'تقنية قيمة ومستدامة'",
+                about_title: "لماذا TADWIR؟", about_subtitle: "نحن نسد الفجوة بين التطور التقني المتسارع والحفاظ على البيئة، مع ضمان استرداد المعادن الثمينة.",
+                about_card1_h: "الأمان الرقمي", about_card1_p: "نضمن إتلاف البيانات الحساسة بشكل نهائي وآمن، لحماية خصوصيتك.",
+                about_card2_h: "الفرز بالذكاء الاصطناعي", about_card2_p: "تقنياتنا تتعرف على أنواع المعادن بدقة لضمان أعلى قيمة استرداد.",
+                about_card3_h: "دعم رؤية 2030", about_card3_p: "نساهم في مبادرة السعودية الخضراء وتحقيق أهداف التنمية المستدامة.",
+                proc_title: "كيف تسير العمليات؟", proc_subtitle: "رحلة ذكية تبدأ من الاستلام وتنتهي بإنتاج مواد خام جاهزة للصناعة",
+                proc_step1_h: "الاستلام والتحليل", proc_step1_p: "تصنيف النفايات باستخدام أنظمة رؤية الكمبيوتر لتحديد المكونات.",
+                proc_step2_h: "التفكيك الآلي الذكي", proc_step2_p: "فصل المكونات التي تحتوي على معادن ثمينة مثل الذهب والنحاس.",
+                proc_step3_h: "التوريد الصناعي", proc_step3_p: "إعادة إرسال المواد الخام للمصانع لدعم الاقتصاد الدائري.",
+                stats_title: "أرقام تصنع الفارق", stats_card1: "جهاز تمت معالجته", stats_card2: "كجم ذهب مسترد", stats_card3: "نسبة تقليل الانبعاثات %",
+                chart1_title: "نمو استرداد المعادن", chart2_title: "توزيع النفايات",
+                about_card4_h: "المعالجة التموقعية", about_card4_p: "تتبع ذكي للمواقع الجغرافية لمصادر النفايات لتحسين سلاسل الإمداد وتقليل انبعاثات النقل.",
+                contact_title: "كن شريكاً في النجاح", contact_subtitle: "املأ النموذج وسيصل طلبك مباشرة لفريق الشراكات لترتيب اجتماع",
+                form_name: "اسم الشركة أو المؤسسة", form_email: "البريد الإلكتروني الرسمي", form_msg: "اكتب لنا نبذة عن اهتمامك", form_btn: "🚀 أرسل الطلب الآن وانطلق معنا",
+                footer_copy: "حقوق النشر © 2026 مشروع",
+                live_counter: "جاري المعالجة: {count} جهاز الآن",
+                toast_welcome: "أهلاً بك في TADWIR!",
+                toast_lang: "تم تغيير اللغة بنجاح",
+                toast_theme: "تم تحديث مظهر الموقع"
+            },
+            en: {
+                nav_home: "Home", nav_about: "About Us", nav_process: "Process", nav_stats: "Stats", nav_cta: "Let's Start",
+                hero_badge: "{count} partners joined this week",
+                hero_title: "E-waste is drowning the Kingdom.. <br><span>We are here to save it</span>",
+                hero_desc: "TADWIR is more than recycling; it's a journey of turning silent scrap into tech wealth using AI. Let's build a cleaner future.",
+                hero_btn: "Book your place in the future",
+                prob_title: "See the difference", prob_subtitle: "Slide to see how we transform 'polluting scrap' into 'valuable technology'",
+                about_title: "Why TADWIR?", about_subtitle: "We bridge the gap between rapid tech growth and environmental preservation.",
+                about_card1_h: "Digital Security", about_card1_p: "We ensure permanent and secure destruction of sensitive data on old devices.",
+                about_card2_h: "AI Sorting", about_card2_p: "Our tech identifies metal types accurately for maximum recovery value.",
+                about_card3_h: "Vision 2030 Support", about_card3_p: "Directly contributing to the Saudi Green Initiative and sustainability goals.",
+                proc_title: "How it works?", proc_subtitle: "A smart journey from collection to industrial raw material production",
+                proc_step1_h: "Receipt & Analysis", proc_step1_p: "E-waste is categorized using Computer Vision to identify valuable parts.",
+                proc_step2_h: "Smart Automated Dismantling", proc_step2_p: "Professional separation of precious metals like Gold and Copper.",
+                proc_step3_h: "Industrial Supply", proc_step3_p: "Sending refined raw materials back to factories for circular economy.",
+                stats_title: "Numbers making impact", stats_card1: "Devices Processed", stats_card2: "Kg Gold Recovered", stats_card3: "Emission Reduction %",
+                chart1_title: "Metal Recovery Growth", chart2_title: "Waste Distribution",
+                about_card4_h: "Spatial Processing", about_card4_p: "Smart geospatial tracking of waste sources to optimize supply chains and reduce transport emissions.",
+                contact_title: "Become a Partner", contact_subtitle: "Fill the form and our partnership team will contact you directly",
+                form_name: "Company or Institution Name", form_email: "Official Email", form_msg: "Tell us about your interest", form_btn: "🚀 Submit Request Now",
+                footer_copy: "Copyright © 2026 TADWIR Project",
+                live_counter: "Processing: {count} devices now",
+                toast_welcome: "Welcome to TADWIR!",
+                toast_lang: "Language changed successfully",
+                toast_theme: "Theme updated successfully"
+            }
+        };
+
+        const SITE_SETTINGS = {
+            currentLang: localStorage.getItem('lang') || 'ar',
+            devicesProcessed: 15234,
+            goldRecovered: 850,
+            emissionsReduced: 95,
+            partnerCount: 1240,
+            currentProcessing: 22
+        };
+
+        // --- نظام الإشعارات (Toast System) ---
+        function showToast(messageKey) {
+            const container = document.getElementById('toast-container');
+            const lang = SITE_SETTINGS.currentLang;
+            const message = translations[lang][messageKey] || messageKey;
+            
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = `<div class="toast-icon">✓</div> <span>${message}</span>`;
+            
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.add('show'), 100);
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 500);
+            }, 3500);
+        }
+
+        // --- توليد الجزيئات الحية في الخلفية (Particles) ---
+        function createParticles() {
+            const container = document.getElementById('particles-container');
+            const particleCount = 25;
+            for (let i = 0; i < particleCount; i++) {
+                let particle = document.createElement('div');
+                particle.classList.add('particle');
+                let size = Math.random() * 20 + 5;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${Math.random() * 100}vw`;
+                particle.style.animationDuration = `${Math.random() * 10 + 10}s`;
+                particle.style.animationDelay = `${Math.random() * 5}s`;
+                container.appendChild(particle);
+            }
+        }
+        createParticles();
+
+        // --- معالجة تحميل الصور (Skeleton Loading) ---
+        function initSkeletons() {
+            document.querySelectorAll('.skeleton img').forEach(img => {
+                if (img.complete) {
+                    img.parentElement.classList.add('loaded');
+                } else {
+                    img.onload = () => img.parentElement.classList.add('loaded');
+                }
+            });
+        }
+
+        // --- التحكم في القائمة الجانبية (Mobile Menu) ---
+        const hamburger = document.getElementById('hamburger');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const overlay = document.getElementById('mobileOverlay');
+        
+        function toggleMenu() {
+            hamburger.classList.toggle('active');
+            mobileMenu.classList.toggle('open');
+            overlay.classList.toggle('active');
+            document.body.style.overflow = mobileMenu.classList.contains('open') ? 'hidden' : '';
+        }
+
+        hamburger.addEventListener('click', toggleMenu);
+        overlay.addEventListener('click', toggleMenu);
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', toggleMenu);
+        });
+
+        // --- تأثير تتبع الماوس (Mouse Spotlight) ---
+        const spotlight = document.getElementById('mouse-spotlight');
+        document.addEventListener('mousemove', (e) => {
+            if(window.innerWidth > 1024) {
+                spotlight.style.opacity = '1';
+                spotlight.style.left = e.clientX + 'px';
+                spotlight.style.top = e.clientY + 'px';
+            }
+        });
+
+        // --- تأثير الماوس للبطاقات (3D Tilt Effect) ---
+        const tiltCards = document.querySelectorAll('.tilt-card');
+        tiltCards.forEach(card => {
+            card.addEventListener('mousemove', e => {
+                if(window.innerWidth < 768) return; // تعطيل في الجوال
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left; // x position within the element.
+                const y = e.clientY - rect.top;  // y position within the element.
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = ((y - centerY) / centerY) * -10; // Max rotation 10deg
+                const rotateY = ((x - centerX) / centerX) * 10;
+                
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+            });
+        });
+
+        // --- تأثير البارالاكس للصورة الرئيسية (Parallax Hero) ---
+        document.addEventListener('mousemove', (e) => {
+            if(window.innerWidth < 992) return;
+            const x = (window.innerWidth - e.pageX * 2) / 90;
+            const y = (window.innerHeight - e.pageY * 2) / 90;
+            const img = document.getElementById('parallax-img');
+            if(img) img.style.transform = `translateX(${x}px) translateY(${y}px) rotateX(${y}deg) rotateY(${-x}deg)`;
+        });
+
+        // --- تأثير الظهور عند التمرير (Scroll Reveal Observer) ---
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    // إيقاف المراقبة بعد الظهور لتقليل استهلاك الموارد
+                    observer.unobserve(entry.target);
+                }
+            }, { passive: true });
+        }, { threshold: 0.15, rootMargin: "0px 0px -50px 0px" });
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        // --- شريط المقارنة ---
+        const slider = document.getElementById('comparisonSlider');
+        if(slider) {
+            slider.addEventListener('input', (e) => {
+                const value = e.target.value;
+                document.getElementById('afterImage').style.clipPath = `inset(0 ${100 - value}% 0 0)`;
+                document.getElementById('sliderLine').style.left = `${value}%`;
+            });
+        }
+
+        // --- العدادات الحية ---
+        let countersStarted = false;
+        const statsObserver = new IntersectionObserver((entries) => {
+            if (entries[0].isIntersecting && !countersStarted) {
+                countersStarted = true;
+                
+                const statsData = [
+                    { id: 'stat-devices', target: SITE_SETTINGS.devicesProcessed },
+                    { id: 'stat-gold', target: SITE_SETTINGS.goldRecovered },
+                    { id: 'stat-emissions', target: SITE_SETTINGS.emissionsReduced }
+                ];
+
+                statsData.forEach(item => {
+                    const counter = document.getElementById(item.id);
+                    const target = item.target;
+                    const duration = 2500; // ms
+                    const increment = target / (duration / 16);
+                    let current = 0;
+                    const update = () => {
+                        if (current < target) {
+                            current += increment;
+                            counter.innerText = Math.ceil(current).toLocaleString();
+                            requestAnimationFrame(update);
+                        } else {
+                            counter.innerText = target.toLocaleString();
+                        }
+                    };
+                    update();
+                });
+            }
+        }, { threshold: 0.3 });
+        const statsSection = document.querySelector('#stats');
+        if(statsSection) statsObserver.observe(statsSection);
+
+        // --- تحديث العداد الحي بشكل ذكي ---
+        function updateLiveCounterUI() {
+            const el = document.getElementById('live-counter');
+            const lang = SITE_SETTINGS.currentLang;
+            let text = translations[lang].live_counter;
+            text = text.replace('{count}', SITE_SETTINGS.currentProcessing.toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-US'));
+            el.innerText = text;
+        }
+
+        setInterval(() => {
+            SITE_SETTINGS.currentProcessing += Math.floor(Math.random() * 3);
+            updateLiveCounterUI();
+        }, 3000);
+
+        // --- تبديل اللغة ---
+        // هذه الدالة تقوم بتطبيق إعدادات اللغة على العناصر الموجودة في الصفحة
+        // وتُستدعى عند تحميل الصفحة لأول مرة.
+        function applyLanguageSettings(lang) {
+            SITE_SETTINGS.currentLang = lang;
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            document.getElementById('lang-toggle').innerText = lang === 'ar' ? 'EN' : 'AR';
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (!translations[lang][key]) return;
+                
+                let text = translations[lang][key];
+                
+                // معالجة النصوص التي تحتوي على متغيرات
+                if (key === 'hero_badge') {
+                    text = text.replace('{count}', SITE_SETTINGS.partnerCount.toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-US'));
+                }
+                
+                el.innerHTML = text;
+            });
+            
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                el.placeholder = translations[lang][key];
+            });
+            
+            updateLiveCounterUI();
+            showToast('toast_lang');
+        }
+
+        document.getElementById('lang-toggle').addEventListener('click', () => {
+            const newLang = SITE_SETTINGS.currentLang === 'ar' ? 'en' : 'ar';
+            localStorage.setItem('lang', newLang); // حفظ اللغة الجديدة في التخزين المحلي
+            window.location.reload(); // إعادة تحميل الصفحة لتطبيق تغيير اللغة بالكامل
+        });
+
+        // --- الهيدر و Scroll Progress ---
+        let lastScrollY = window.scrollY;
+        const header = document.querySelector('header');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > lastScrollY && window.scrollY > 150) {
+                header.classList.add('header-hidden');
+            } else {
+                header.classList.remove('header-hidden');
+            }
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            document.getElementById("scrollBar").style.width = (winScroll / height) * 100 + "%";
+            lastScrollY = window.scrollY;
+        }, { passive: true });
+
+        // --- الوضع الليلي (Dark Mode) ---
+        const themeBtn = document.getElementById('theme-toggle');
+        let growthChart, typeChart;
+
+        if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark-mode');
+
+        themeBtn.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            localStorage.setItem('theme', document.body.classList.contains('dark-mode') ? 'dark' : 'light');
+            initCharts();
+            showToast('toast_theme');
+        });
+
+        // --- الرسوم البيانية ---
+        function initCharts() {
+            const isDark = document.body.classList.contains('dark-mode');
+            const textColor = isDark ? '#f8fafc' : '#0f172a';
+            const gridColor = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
+            const fontStack = SITE_SETTINGS.currentLang === 'ar' ? "'Cairo', sans-serif" : "'Inter', sans-serif";
+
+            if (growthChart) growthChart.destroy();
+            if (typeChart) typeChart.destroy();
+            Chart.defaults.font.family = fontStack;
+
+            const ctxGrowth = document.getElementById('growthChart').getContext('2d');
+            growthChart = new Chart(ctxGrowth, {
+                type: 'line',
+                data: {
+                    labels: ['2026', '2027', '2028', '2029', '2030'],
+                    datasets: [{
+                        label: 'أطنان النفايات', data: [5500, 8900, 13000, 17500, 22000],
+                        borderColor: '#00b894', backgroundColor: 'rgba(0, 184, 148, 0.15)',
+                        fill: true, tension: 0.5, borderWidth: 4,
+                        pointBackgroundColor: '#fff', pointBorderColor: '#00b894', pointBorderWidth: 3, pointRadius: 6, pointHoverRadius: 10
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    animation: { y: { duration: 2000, easing: 'easeOutBounce' } },
+                    plugins: { legend: { display: false } },
+                    scales: { y: { grid: { color: gridColor }, ticks: { color: textColor } }, x: { grid: { color: gridColor }, ticks: { color: textColor } } }
+                }
+            });
+
+            const ctxType = document.getElementById('typeChart').getContext('2d');
+            typeChart = new Chart(ctxType, {
+                type: 'doughnut',
+                data: {
+                    labels: SITE_SETTINGS.currentLang === 'ar' ? ['معادن ثمينة', 'بلاستيك', 'أخرى', 'عناصر نادرة'] : ['Precious Metals', 'Plastic', 'Others', 'Rare Earth'],
+                    datasets: [{
+                        data: [40, 25, 20, 15],
+                        backgroundColor: ['#00b894', '#0984e3', '#fdcb6e', '#6c5ce7'],
+                        borderWidth: isDark ? 2 : 3, borderColor: isDark ? '#1e293b' : '#fff',
+                        hoverOffset: 15 // تأثير قفز الشريحة عند التأشير
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false, cutout: '75%',
+                    animation: { animateScale: true, animateRotate: true, duration: 2000 },
+                    plugins: { legend: { position: 'right', labels: { color: textColor, padding: 20, font: {size: 13} } } }
+                }
+            });
+        }
+        
+        window.onload = () => {
+            const loader = document.getElementById('page-loader');
+            setTimeout(() => {
+                loader.style.opacity = '0';
+                setTimeout(() => {
+                    loader.style.visibility = 'hidden';
+                    document.body.style.opacity = "1";
+                    applyLanguageSettings(SITE_SETTINGS.currentLang); // تطبيق إعدادات اللغة المحفوظة
+                    initCharts();
+                    initSkeletons();
+                    showToast('toast_welcome');
+                }, 800);
+            }, 1500);
+        };
+    </script>
+</body>
+</html>
